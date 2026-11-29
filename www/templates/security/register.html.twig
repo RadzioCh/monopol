@@ -16,7 +16,8 @@
             <label for="email">Adres e-mail</label>
             <input id="email" name="email" type="email" autocomplete="email" required maxlength="180" value="{{ data.email }}">
             <label for="password">Hasło</label>
-            <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8">
+            <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" aria-describedby="password-requirements">
+            <small id="password-requirements">Od 8 do 20 znaków, w tym co najmniej jedna wielka litera, jedna cyfra i jeden znak specjalny (np. !, @ lub #).</small>
             <button class="start-button" type="submit">Zarejestruj się</button>
         </form>
         <p>Masz już konto? <a href="{{ path('app_login') }}">Zaloguj się</a></p>

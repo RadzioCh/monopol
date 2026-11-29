@@ -33,7 +33,13 @@ final class RegistrationController extends AbstractController
             $constraints = new Assert\Collection([
                 'name' => [new Assert\NotBlank(), new Assert\Length(min: 2, max: 80)],
                 'email' => [new Assert\NotBlank(), new Assert\Email(), new Assert\Length(max: 180)],
-                'password' => [new Assert\NotBlank(), new Assert\Length(min: 8, max: 4096)],
+                'password' => [
+                    new Assert\NotBlank(),
+                    new Assert\Length(min: 8, max: 20),
+                    new Assert\Regex(pattern: '/\p{Lu}/u', message: 'Hasło musi zawierać co najmniej jedną wielką literę.'),
+                    new Assert\Regex(pattern: '/\p{Nd}/u', message: 'Hasło musi zawierać co najmniej jedną cyfrę.'),
+                    new Assert\Regex(pattern: '/[\p{P}\p{S}]/u', message: 'Hasło musi zawierać co najmniej jeden znak specjalny.'),
+                ],
             ]);
             foreach ($validator->validate($data, $constraints) as $error) {
                 $errors[] = $error->getPropertyPath().': '.$error->getMessage();
@@ -51,8 +57,10 @@ final class RegistrationController extends AbstractController
                     $entityManager->flush();
                     $this->addFlash('success', 'Konto utworzone. Możesz się zalogować.');
                     return $this->redirectToRoute('app_login');
-                } catch (UniqueConstraintViolationException) {
-                    $errors[] = 'Konto z tym adresem e-mail już istnieje.';
+                } catch (UniqueConstraintViolationException $exception) {
+                    $errors[] = preg_match("/for key '(?:game_user\\.)?uniq_game_user_display_name'$/i", $exception->getMessage())
+                        ? 'Ten login jest już zajęty.'
+                        : 'Konto z tym adresem e-mail już istnieje.';
                 }
             }
         }

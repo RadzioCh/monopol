@@ -9,7 +9,7 @@ use Symfony\Component\Security\Core\User\UserInterface;
 #[ORM\Entity]
 #[ORM\Table(name: 'game_user')]
 #[ORM\UniqueConstraint(name: 'uniq_game_user_email', columns: ['email'])]
-#[ORM\Index(name: 'IDX_GAME_USER_DISPLAY_NAME', columns: ['display_name'])]
+#[ORM\UniqueConstraint(name: 'uniq_game_user_display_name', columns: ['display_name'])]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
