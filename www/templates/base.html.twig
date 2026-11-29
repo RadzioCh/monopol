@@ -1,0 +1,49 @@
+﻿<!DOCTYPE html>
+<html lang="pl">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}Monopol{% endblock %}</title>
+        <link rel="stylesheet" href="/app-layout.css">
+        {% block stylesheets %}{% endblock %}
+    </head>
+    <body>
+        <aside class="app-sidebar">
+            <a class="sidebar-brand" href="{{ path('app_home') }}">Monopol</a>
+            <nav class="sidebar-nav" aria-label="Menu główne">
+                <a class="sidebar-link" href="{{ path('app_home') }}">Start</a>
+                {% if app.user %}
+                    <a class="sidebar-link" href="{{ path('app_game_settings') }}">Rozpocznij grę</a>
+                    <div class="sidebar-games">
+                        <div class="sidebar-games-heading">
+                            <a class="sidebar-link" href="{{ path('app_my_games') }}">Twoje gry</a>
+                            <button type="button" class="sidebar-toggle" data-games-toggle aria-expanded="false" aria-controls="sidebar-active-games" aria-label="Rozwiń listę aktywnych gier">+</button>
+                        </div>
+                        <ul class="sidebar-game-list" id="sidebar-active-games" data-games-list hidden>
+                            {% set active_games = sidebar_active_games() %}
+                            {% for game in active_games %}
+                                {% set participant_names = game.players|map(player => player.user.displayName)|join(', ') %}
+                                <li class="sidebar-game-item" data-tooltip="{{ participant_names }}">
+                                    <a href="{{ path('app_game_manage', {id: game.id}) }}">
+                                        <span class="sidebar-game-title">#{{ game.id }} <time datetime="{{ game.createdAt|date('Y-m-d') }}">({{ game.createdAt|date('d.m.Y') }})</time></span>
+                                        <span class="sidebar-game-participants">{{ participant_names|slice(0, 100) }}{% if participant_names|length > 100 %}…{% endif %}</span>
+                                    </a>
+                                </li>
+                            {% else %}
+                                <li class="sidebar-empty">Brak aktywnych gier</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    <p class="sidebar-welcome">Witaj: <strong>{{ app.user.displayName }}</strong></p>
+                    <a class="sidebar-link" href="{{ path('app_logout') }}">Wyloguj</a>
+                {% else %}
+                    <a class="sidebar-link" href="{{ path('app_login') }}">Logowanie</a>
+                    <a class="sidebar-link" href="{{ path('app_register') }}">Rejestracja</a>
+                {% endif %}
+            </nav>
+        </aside>
+        {% block body %}{% endblock %}
+        <script src="/app-layout.js" defer></script>
+        {% block javascripts %}{% endblock %}
+    </body>
+</html>

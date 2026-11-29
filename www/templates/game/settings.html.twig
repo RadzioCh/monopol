@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Ustawienia gry · Monopol{% endblock %}
+{% block stylesheets %}<link rel="stylesheet" href="/game-settings.css">{% endblock %}
+{% block javascripts %}<script src="/player-search.js" defer></script>{% endblock %}
+
+{% block body %}
+<main class="game-settings">
+    <a class="settings-back" href="{{ path('app_home') }}">← Powrót</a>
+    <h1>Ustawienia gry</h1>
+        <section class="players-placeholder" aria-labelledby="players-heading">
+        <h2 id="players-heading">Utwórz nową grę</h2>
+        {% for message in app.flashes('error') %}<p class="form-error">{{ message }}</p>{% endfor %}
+        <p>Dodawanie graczy</p>
+        <form method="post" action="{{ path('app_game_create') }}" data-player-form data-max-players="3" data-excluded-player-ids="[{{ app.user.id }}]">
+        <input type="hidden" name="_token" value="{{ csrf_token('create_game') }}">
+        <label for="player-search">Szukaj gracza</label>
+        <input id="player-search" type="text" autocomplete="off" data-player-search data-search-url="{{ path('app_player_search') }}" aria-controls="player-search-results" aria-describedby="player-search-status">
+        <p id="player-search-status" class="search-status" aria-live="polite"></p>
+        <ul id="player-search-results" class="player-search-results" role="listbox" aria-label="Znalezieni gracze"></ul>
+        <h3>Gracze w trakcie wyboru</h3>
+        <h4>Wybrani gracze</h4>
+        <ul class="selected-players" data-selected-players aria-label="Wybrani gracze"></ul>
+        <div data-player-inputs></div>
+        <button class="add-players-button" type="submit" data-add-players disabled>Utwórz grę</button>
+        </form>
+    </section>
+</main>
+{% endblock %}

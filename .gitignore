@@ -1,0 +1,19 @@
+# Local environment variables and credentials
+.env
+.env.*
+!.env.example
+
+# Symfony local environment and generated files
+/www/.env
+/www/.env.*
+!/www/.env.example
+/www/vendor/
+/www/var/
+/www/public/bundles/
+/www/config/secrets/prod/prod.decrypt.private.php
+
+# IDE and operating system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

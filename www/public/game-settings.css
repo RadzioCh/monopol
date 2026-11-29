@@ -1,0 +1,47 @@
+* { box-sizing: border-box; }
+body { margin: 0; color: #f5f5f5; background: #171717; font-family: system-ui, sans-serif; }
+.game-settings { width: min(100% - 3rem, 48rem); min-height: 100svh; margin-inline: auto; padding: 2rem 0; display: flex; flex-direction: column; align-items: flex-start; }
+.settings-back { color: #ccc; text-decoration: none; }
+.game-settings h1 { margin: 3rem 0 2rem; font-size: clamp(2rem, 6vw, 4rem); }
+.players-placeholder { width: 100%; min-height: 12rem; padding: 1.5rem; margin-bottom: 2rem; border: 1px solid #555; background: #222; }
+.players-placeholder h2 { margin-top: 0; }
+.players-placeholder p { color: #bbb; }
+.start-button { display: inline-flex; gap: 2rem; padding: .875rem 1.25rem; border-radius: .25rem; color: #171717; background: #f5f5f5; font-weight: 700; text-decoration: none; }.player-search-results { display:grid; gap:.4rem; padding:0; margin:.75rem 0 0; list-style:none; }
+.game-start-button { border:0; font:700 1rem system-ui,sans-serif; cursor:pointer; }
+.player-search-results li { padding:.65rem .8rem; border:1px solid #555; background:#292929; }
+.search-status { min-height:1.25rem; margin:.5rem 0 0; color:#bbb; }
+.player-search-results li, .selected-players li { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+.player-search-results button, .selected-players button, .add-players-button { padding:.55rem .8rem; border:1px solid #777; color:#f5f5f5; background:#333; font:inherit; cursor:pointer; }
+.player-search-results button { width:100%; text-align:left; }
+.selected-players { display:grid; width:100%; gap:.4rem; padding:0; list-style:none; }
+.selected-players li { padding:.55rem .8rem; border:1px solid #555; }
+.add-players-button:disabled { opacity:.45; cursor:not-allowed; }
+.game-participants { display:grid; width:100%; gap:.4rem; padding:0; list-style:none; }
+.game-participants li { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.65rem .8rem; border:1px solid #555; }
+.participant-color-swatch { display:inline-block; width:1rem; height:1rem; margin-right:.45rem; border:2px solid #fff; border-radius:50%; background:var(--player-color); vertical-align:-.1rem; }
+.color-picker-row { display:block !important; padding:.8rem !important; background:#252525; }
+.game-color-picker > p:first-child { margin:.1rem 0 .65rem; color:#eee; }
+.game-color-options { display:grid; grid-template-columns:repeat(10,minmax(2rem,1fr)); gap:.45rem; }
+.game-color-option { display:grid; place-items:center; min-width:2rem; min-height:2rem; padding:.2rem; border:2px solid transparent; border-radius:.4rem; background:#333; cursor:pointer; }
+.game-color-option[aria-pressed="true"] { border-color:#fff; box-shadow:0 0 0 2px #161616,0 0 0 4px #fff; }
+.game-color-option:disabled { cursor:not-allowed; opacity:.3; }
+.game-color-option:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+.game-color-option-swatch { width:1.35rem; height:1.35rem; border:1px solid #fff9; border-radius:50%; }
+.game-color-status { min-height:1.3rem; margin:.6rem 0 0 !important; color:#ccc !important; }
+.game-participants form { margin:0; }
+.remove-player-button { padding:.45rem .7rem; border:1px solid #777; color:#f5f5f5; background:#333; font:inherit; cursor:pointer; }
+.form-error { color:#ff9d9d !important; }
+.games-page { width:min(100% - 3rem, 75rem); }
+.games-table-wrap { width:100%; overflow-x:auto; border:1px solid #555; border-radius:.5rem; background:#222; box-shadow:0 10px 30px #0004; }
+.games-table { width:100%; border-collapse:collapse; text-align:left; }
+.games-table th { padding:1rem 1.1rem; color:#d6d6d6; background:#303030; font-size:.9rem; font-weight:700; white-space:nowrap; }
+.games-table td { padding:1rem 1.1rem; border-top:1px solid #555; color:#f2f2f2; vertical-align:top; }
+.games-table tbody tr:nth-child(even) { background:#282828; }
+.games-table tbody tr:hover { background:#353535; }
+.games-table td:first-child a { color:#8ecbff; font-size:1.05rem; font-weight:700; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:3px; }
+.games-table td:first-child a:hover { color:#c2e4ff; }
+.games-table a:focus-visible { outline:2px solid #8ecbff; outline-offset:3px; }
+@media(max-width:650px) {
+    .games-table th,.games-table td { padding:.75rem; }
+    .games-table { min-width:40rem; }
+}

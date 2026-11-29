@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Rejestracja · Monopol{% endblock %}
+{% block stylesheets %}<link rel="stylesheet" href="/registration.css">{% endblock %}
+
+{% block body %}
+<main class="auth-page">
+    <section class="auth-form">
+        <a class="auth-back" href="{{ path('app_home') }}">← Monopol</a>
+        <h1>Utwórz konto</h1>
+        {% for error in errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+        <form method="post">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+            <label for="name">Nazwa gracza</label>
+            <input id="name" name="name" autocomplete="nickname" required minlength="2" maxlength="80" value="{{ data.name }}">
+            <label for="email">Adres e-mail</label>
+            <input id="email" name="email" type="email" autocomplete="email" required maxlength="180" value="{{ data.email }}">
+            <label for="password">Hasło</label>
+            <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8">
+            <button class="start-button" type="submit">Zarejestruj się</button>
+        </form>
+        <p>Masz już konto? <a href="{{ path('app_login') }}">Zaloguj się</a></p>
+    </section>
+</main>
+{% endblock %}

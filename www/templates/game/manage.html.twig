@@ -1,0 +1,81 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gra #{{ game.id }} · Ustawienia · Monopol{% endblock %}
+{% block stylesheets %}<link rel="stylesheet" href="/game-settings.css">{% endblock %}
+{% block javascripts %}<script src="/player-search.js" defer></script><script src="/game-player-color.js" defer></script>{% endblock %}
+
+{% block body %}
+<main class="game-settings">
+    <a class="settings-back" href="{{ path('app_home') }}">← Powrót</a>
+    <h1>Ustawienia gry #{{ game.id }}</h1>
+    <section class="players-placeholder" aria-labelledby="game-details-heading">
+        <h2 id="game-details-heading">
+            {% if game.status.value == 'preparing' %}Gra w przygotowaniu
+            {% elseif game.status.value == 'in_progress' %}Gra w trakcie
+            {% else %}Gra zakończona{% endif %}
+        </h2>
+        <p>Status: {{ game.status.value }}</p>
+        <h3>Uczestnicy</h3>
+        <ul class="game-participants">
+            {% for participant in game.players %}
+                <li>
+                    <span>
+                        {% if participant.color %}<span class="participant-color-swatch" style="--player-color: {{ participant.color }}" aria-label="Kolor pionka: {{ participant.color }}"></span>{% endif %}
+                        {{ participant.user.displayName }}
+                        {% if participant.user.id == game.createdBy.id %}<strong> — Mistrz gry</strong>{% endif %}
+                    </span>
+                    {% if can_manage and participant.user.id != game.createdBy.id %}
+                        <form method="post" action="{{ path('app_game_remove_player', {id: game.id, playerId: participant.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('remove_player_' ~ game.id ~ '_' ~ participant.id) }}">
+                            <button type="submit" class="remove-player-button">Usuń</button>
+                        </form>
+                    {% endif %}
+                </li>
+                {% if game.status.value == 'in_progress' and app.user.id == participant.user.id %}
+                    <li class="color-picker-row">
+                        <div class="game-color-picker"
+                             data-game-color-picker
+                             data-colors="{{ token_colors|json_encode|e('html_attr') }}"
+                             data-used-colors="{{ game.players|filter(player => player.color and player.user.id != app.user.id)|map(player => player.color)|json_encode|e('html_attr') }}"
+                             data-current-color="{{ participant.color|default('') }}"
+                             data-save-url="{{ path('app_game_player_color', {id: game.id}) }}"
+                             data-csrf-token="{{ csrf_token('choose_color_' ~ game.id) }}">
+                            <p>Wybierz kolor swojego pionka</p>
+                            <div class="game-color-options" data-color-options role="group" aria-label="Dostępne kolory pionka"></div>
+                            <p class="game-color-status" data-color-status aria-live="polite"></p>
+                        </div>
+                    </li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+
+        {% for message in app.flashes('error') %}<p class="form-error">{{ message }}</p>{% endfor %}
+
+        {% if can_manage and available_slots > 0 %}
+            <h3>Dodaj uczestników</h3>
+            <form method="post" action="{{ path('app_game_add_players', {id: game.id}) }}" data-player-form data-max-players="{{ available_slots }}" data-excluded-player-ids="[{% for participant in game.players %}{{ participant.user.id }}{% if not loop.last %},{% endif %}{% endfor %}]">
+                <input type="hidden" name="_token" value="{{ csrf_token('add_players_' ~ game.id) }}">
+                <label for="player-search">Szukaj gracza</label>
+                <input id="player-search" type="text" autocomplete="off" data-player-search data-search-url="{{ path('app_player_search') }}" aria-controls="player-search-results" aria-describedby="player-search-status">
+                <p id="player-search-status" class="search-status" aria-live="polite"></p>
+                <ul id="player-search-results" class="player-search-results" role="listbox" aria-label="Znalezieni gracze"></ul>
+                <h4>Wybrani gracze</h4>
+                <ul class="selected-players" data-selected-players aria-label="Wybrani gracze"></ul>
+                <div data-player-inputs></div>
+                <button class="add-players-button" type="submit" data-add-players disabled>Zapisz graczy na stałe</button>
+            </form>
+        {% elseif can_manage %}
+            <p>Gra ma już maksymalnie 4 uczestników.</p>
+        {% endif %}
+    </section>
+    {% if is_master and game.status.value == 'preparing' %}
+        <form method="post" action="{{ path('app_game_start', {id: game.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('start_game_' ~ game.id) }}">
+            <button class="start-button game-start-button" type="submit">Rozpocznij grę</button>
+        </form>
+    {% endif %}
+    {% if game.status.value == 'in_progress' %}
+        <a class="start-button" href="{{ path('app_game') }}">Przejdź do planszy <span aria-hidden="true">→</span></a>
+    {% endif %}
+</main>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Twoje gry · Monopol{% endblock %}
+{% block stylesheets %}<link rel="stylesheet" href="/game-settings.css">{% endblock %}
+
+{% block body %}
+<main class="game-settings games-page">
+    <h1>Twoje gry</h1>
+    <div class="games-table-wrap">
+        <table class="games-table">
+            <thead>
+                <tr>
+                    <th scope="col">Gra</th>
+                    <th scope="col">Data utworzenia</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Uczestnicy</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for game in games %}
+                    <tr>
+                        <td><a href="{{ path('app_game_manage', {id: game.id}) }}">#{{ game.id }}</a></td>
+                        <td><time datetime="{{ game.createdAt|date('Y-m-d H:i') }}">{{ game.createdAt|date('Y-m-d H:i') }}</time></td>
+                        <td>
+                            {% if game.status.value == 'preparing' %}W przygotowaniu
+                            {% elseif game.status.value == 'in_progress' %}Rozpoczęta
+                            {% else %}Zakończona{% endif %}
+                        </td>
+                        <td>{{ game.players|map(player => player.user.displayName)|join(', ') }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="4">Nie masz jeszcze żadnych gier.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</main>
+{% endblock %}

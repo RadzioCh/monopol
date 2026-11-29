@@ -1,0 +1,13 @@
+* { box-sizing:border-box; }
+body { margin:0; color:#f5f5f5; background:#171717; font-family:system-ui,sans-serif; }
+.auth-page { display:grid; min-height:100svh; place-items:center; padding:1.5rem; }
+.auth-form { width:min(100%,28rem); }
+.auth-form h1 { margin:1.5rem 0; }
+.auth-form form { display:grid; gap:.65rem; }
+.auth-form input { width:100%; padding:.8rem; border:1px solid #666; border-radius:.25rem; color:#f5f5f5; background:#252525; font:inherit; }
+.auth-form button { justify-self:start; margin-top:.75rem; cursor:pointer; }
+.auth-form a,.auth-back { color:#e0e0e0; }
+.auth-back { display:inline-block; }
+.form-error { color:#ffaaaa; }
+.form-success { color:#b9e6c1; }
+.start-button { display:inline-flex; padding:.875rem 1.25rem; border:0; border-radius:.25rem; color:#171717; background:#f5f5f5; font:700 1rem system-ui,sans-serif; text-decoration:none; }

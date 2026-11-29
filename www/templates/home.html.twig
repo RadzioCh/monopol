@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Monopol{% endblock %}
+{% block stylesheets %}<link rel="stylesheet" href="/home.css">{% endblock %}
+
+{% block body %}
+    <main class="start-screen">
+        <div class="start-content">
+            <h1>Monopol</h1>
+            <p>Gra planszowa o kupowaniu nieruchomości i pobieraniu czynszu.</p>
+            <a class="start-button" href="{{ path('app_game_settings') }}">Start <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="board" aria-hidden="true">
+            {% for row in 1..5 %}
+                {% for column in 1..5 %}
+                    {% if row in [1, 5] or column in [1, 5] %}
+                        <span class="board-cell" style="grid-area: {{ row }} / {{ column }}"></span>
+                    {% endif %}
+                {% endfor %}
+            {% endfor %}
+            <div class="board-center"></div>
+        </div>
+    </main>
+{% endblock %}
