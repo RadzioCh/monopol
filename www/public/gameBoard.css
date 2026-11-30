@@ -5,7 +5,9 @@
 #game-board .corner { background:#d0d0d0; color:#181818; border-color:#d0d0d0; }
 #game-board .board-inner { grid-area:2/2/11/11; position:relative; background:#222; font-family:system-ui; }
 #game-board .board-title { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.4rem; pointer-events:none; }
-#game-board .dice-wheel { position:absolute; top:1rem; left:1rem; z-index:1; display:grid; justify-items:center; gap:.4rem; width:clamp(8rem,20%,13rem); color:#eee; }
+#game-board .board-controls { position:absolute; top:1rem; left:1rem; z-index:1; display:grid; gap:1rem; width:clamp(8rem,20%,13rem); }
+#game-board .dice-wheel { position:relative; display:grid; justify-items:center; gap:.4rem; color:#eee; }
+#game-board .board-chance { display:grid; justify-items:center; gap:.5rem; padding-top:.8rem; border-top:1px solid #555; font-size:1.05rem; }
 #game-board .dice-wheel h2 { margin:0; font-size:clamp(14px,1.5vw,20px); }
 #game-board .wheel-button { display:block; width:100%; padding:0; border:0; border-radius:50%; background:transparent; cursor:pointer; }
 #game-board .wheel-marker { position:absolute; z-index:2; top:-5px; left:50%; width:0; height:0; border-left:10px solid transparent; border-right:10px solid transparent; border-top:20px solid #f5f5f5; transform:translateX(-50%); filter:drop-shadow(0 1px 2px #111); pointer-events:none; }
@@ -41,7 +43,7 @@
 #game-board .tile.utility { background:#262626; border-color:#b5b5b5; font-size:clamp(.7rem, 2.2vw, 1rem); }
 #game-board .tile-icon { font-size:clamp(.68rem, 2vw, 1.05rem); line-height:1; white-space:nowrap; }
 #game-board .tile[title="Idziesz do wiÄ™zienia"] .tile-icon { font-size:clamp(.55rem, 1.5vw, .85rem); }
-#game-board .chance-deck { display:grid; place-items:center; width:2.25rem; aspect-ratio:3/4; margin:.45rem 0 .2rem; border:1px solid #c7c7c7; border-radius:.3rem; background:#343434; color:#fff; box-shadow:3px 3px #222, 4px 4px #999; font-size:1.3rem; font-weight:700; transform:rotate(-8deg); }
+#game-board .chance-deck { display:grid; place-items:center; width:2.75rem; aspect-ratio:3/4; margin:0 0 .2rem; border:1px solid #c7c7c7; border-radius:.3rem; background:#343434; color:#fff; box-shadow:3px 3px #222, 4px 4px #999; font-size:1.55rem; font-weight:700; transform:rotate(-8deg); }
 #game-board .tile.community, #game-board .tile.tax { background:#303030; border-color:#aaa; font-weight:700; font-size:clamp(.7rem,2vw,1rem); }
 #game-board .tile[class*="property-group-"] { padding: .15rem; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.15rem; text-align:center; font-size:16px; line-height:1.12; overflow-wrap:anywhere; }
 #game-board .tile .property-kind { font-weight:400; font-size:16px; }

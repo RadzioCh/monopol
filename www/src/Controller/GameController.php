@@ -8,6 +8,7 @@ use App\Entity\User;
 use App\Enum\GameStatus;
 use App\Game\GameTokenColors;
 use App\Service\GameListing;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -91,7 +92,50 @@ final class GameController extends AbstractController
             'can_manage' => $isMaster && $game->getStatus() === GameStatus::Preparing,
             'available_slots' => max(0, 4 - $game->getPlayers()->count()),
             'token_colors' => GameTokenColors::ALL,
+            'has_players_without_color' => $game->getPlayers()->exists(
+                static fn ($key, GamePlayer $player): bool => $player->getColor() === null,
+            ),
         ]);
+    }
+
+    #[Route('/gry/{id}/plansza', name: 'app_game_enter_board', requirements: ['id' => '\\d+'], methods: ['POST'])]
+    public function enterBoard(Game $game, Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $user = $this->getUser();
+        if (!$user instanceof User || $game->getStatus() !== GameStatus::InProgress) {
+            throw $this->createAccessDeniedException();
+        }
+
+        if (!$this->isCsrfTokenValid('enter_board_'.$game->getId(), (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Nieprawidłowy token formularza.');
+        }
+
+        return $entityManager->wrapInTransaction(function () use ($game, $user, $entityManager): Response {
+            $entityManager->lock($game, LockMode::PESSIMISTIC_WRITE);
+            $players = $game->getPlayers();
+            if (!$players->exists(static fn ($key, GamePlayer $player): bool => $player->getUser()->getId() === $user->getId())) {
+                throw $this->createAccessDeniedException();
+            }
+
+            $playersWithoutColor = $players->filter(static fn (GamePlayer $player): bool => $player->getColor() === null);
+            $usedColors = $players->map(static fn (GamePlayer $player): ?string => $player->getColor())->toArray();
+            $availableColors = array_values(array_diff(GameTokenColors::values(), $usedColors));
+            if (count($availableColors) < $playersWithoutColor->count()) {
+                $this->addFlash('error', 'Brakuje wolnych kolorów dla części graczy.');
+
+                return $this->redirectToRoute('app_game_manage', ['id' => $game->getId()], Response::HTTP_SEE_OTHER);
+            }
+
+            foreach ($playersWithoutColor as $player) {
+                $player->setColor(array_shift($availableColors));
+            }
+
+            foreach ($players as $player) {
+                $player->initializePosition();
+            }
+
+            return $this->redirectToRoute('app_game', ['id' => $game->getId()], Response::HTTP_SEE_OTHER);
+        });
     }
 
     #[Route('/gry/{id}/kolor', name: 'app_game_player_color', requirements: ['id' => '\\d+'], methods: ['POST'])]
@@ -107,26 +151,28 @@ final class GameController extends AbstractController
             return $this->json(['error' => 'Nieprawidłowy token formularza.'], Response::HTTP_FORBIDDEN);
         }
 
-        $gamePlayerRepository = $entityManager->getRepository(GamePlayer::class);
-        $gamePlayer = $gamePlayerRepository->findOneBy(['game' => $game, 'user' => $user]);
-        if (!$gamePlayer) {
-            throw $this->createAccessDeniedException();
-        }
+        return $entityManager->wrapInTransaction(function () use ($game, $user, $payload, $entityManager): Response {
+            $entityManager->lock($game, LockMode::PESSIMISTIC_WRITE);
+            $gamePlayerRepository = $entityManager->getRepository(GamePlayer::class);
+            $gamePlayer = $gamePlayerRepository->findOneBy(['game' => $game, 'user' => $user]);
+            if (!$gamePlayer) {
+                throw $this->createAccessDeniedException();
+            }
 
-        $color = (string) ($payload['color'] ?? '');
-        if (!in_array($color, GameTokenColors::values(), true)) {
-            return $this->json(['error' => 'Wybrany kolor nie jest dostępny.'], Response::HTTP_BAD_REQUEST);
-        }
+            $color = (string) ($payload['color'] ?? '');
+            if (!in_array($color, GameTokenColors::values(), true)) {
+                return $this->json(['error' => 'Wybrany kolor nie jest dostępny.'], Response::HTTP_BAD_REQUEST);
+            }
 
-        $colorOwner = $gamePlayerRepository->findOneBy(['game' => $game, 'color' => $color]);
-        if ($colorOwner && $colorOwner->getId() !== $gamePlayer->getId()) {
-            return $this->json(['error' => 'Ten kolor został już wybrany przez innego gracza.'], Response::HTTP_CONFLICT);
-        }
+            $colorOwner = $gamePlayerRepository->findOneBy(['game' => $game, 'color' => $color]);
+            if ($colorOwner && $colorOwner->getId() !== $gamePlayer->getId()) {
+                return $this->json(['error' => 'Ten kolor został już wybrany przez innego gracza.'], Response::HTTP_CONFLICT);
+            }
 
-        $gamePlayer->setColor($color);
-        $entityManager->flush();
+            $gamePlayer->setColor($color);
 
-        return $this->json(['color' => $color]);
+            return $this->json(['color' => $color]);
+        });
     }
 
     #[Route('/gry/{id}/rozpocznij', name: 'app_game_start', requirements: ['id' => '\\d+'], methods: ['POST'])]

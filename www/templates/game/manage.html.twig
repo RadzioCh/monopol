@@ -36,7 +36,7 @@
                         <div class="game-color-picker"
                              data-game-color-picker
                              data-colors="{{ token_colors|json_encode|e('html_attr') }}"
-                             data-used-colors="{{ game.players|filter(player => player.color and player.user.id != app.user.id)|map(player => player.color)|json_encode|e('html_attr') }}"
+                             data-used-colors="{{ game.players|filter(player => player.color and player.user.id != app.user.id)|map(player => player.color)|merge([])|json_encode|e('html_attr') }}"
                              data-current-color="{{ participant.color|default('') }}"
                              data-save-url="{{ path('app_game_player_color', {id: game.id}) }}"
                              data-csrf-token="{{ csrf_token('choose_color_' ~ game.id) }}">
@@ -75,7 +75,13 @@
         </form>
     {% endif %}
     {% if game.status.value == 'in_progress' %}
-        <a class="start-button" href="{{ path('app_game') }}">Przejdź do planszy <span aria-hidden="true">→</span></a>
+        <form method="post" action="{{ path('app_game_enter_board', {id: game.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('enter_board_' ~ game.id) }}">
+            <button class="start-button game-start-button" type="submit">Przejdź do planszy <span aria-hidden="true">→</span></button>
+            {% if has_players_without_color %}
+                <p>Gracze bez koloru dostaną go automatycznie przy przejściu do planszy.</p>
+            {% endif %}
+        </form>
     {% endif %}
 </main>
 {% endblock %}

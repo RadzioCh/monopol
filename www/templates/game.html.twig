@@ -5,61 +5,62 @@
 {% block javascripts %}<script src="/dice-wheel.js" defer></script>{% endblock %}
 
 {% block body %}
-<main id="game-board" aria-label="Plansza gry">
+<main id="game-board" aria-label="Plansza gry"{% if game %} data-game-id="{{ game.id }}"{% endif %}>
 <div class="board-stage"><div class="board-layout classic">
 <div class="board-grid" role="img" aria-label="40 pól, po 11 na każdym boku ze wspólnymi narożnikami i polami Szansa na pozycjach 8, 23 i 39. Elektrownia na polu 13 i Wodociągi na polu 28.">
 
 
-<span class="tile corner special" style="grid-area:1/1" title="Start" aria-label="Start">{{ game_icons.start|raw }}<span class="tile-caption">Start</span></span>
-<span class="tile property-group-1" style="grid-area:1/2" title="Miechowice · pole 2" aria-label="Miechowice, pole 2"><span class="property-kind">Działka pod budowę</span><strong>Miechowice</strong><span class="property-price">120 $</span></span>
-<span class="tile community" style="grid-area:1/3" title="Kasa Społeczna · pole 3" aria-label="Kasa Społeczna, pole 3">{{ game_icons.community_chest|raw }}<span class="tile-caption">Kasa Społeczna</span></span>
-<span class="tile property-group-1" style="grid-area:1/4" title="Miechowice · pole 4" aria-label="Miechowice, pole 4"><span class="property-kind">Działka pod budowę</span><strong>Miechowice</strong><span class="property-price">140 $</span></span>
-<span class="tile tax" style="grid-area:1/5" title="Podatek dochodowy · pole 5" aria-label="Podatek dochodowy, pole 5">{{ game_icons.tax|raw }}<span class="tile-caption">Podatek dochodowy</span></span>
-<span class="tile special" style="grid-area:1/6" title="Kolej" aria-label="Kolej">{{ game_icons.railway|raw }}<span class="tile-caption">Kolej</span></span>
-<span class="tile property-group-2" style="grid-area:1/7" title="Szombierki · pole 7" aria-label="Szombierki, pole 7"><span class="property-kind">Działka pod budowę</span><strong>Szombierki</strong><span class="property-price">160 $</span></span>
-<span class="tile chance" style="grid-area:1/8" title="Szansa · pole 8" aria-label="Szansa, pole 8">{{ game_icons.chance|raw }}<span class="tile-caption">Szansa</span></span>
-<span class="tile property-group-2" style="grid-area:1/9" title="Szombierki · pole 9" aria-label="Szombierki, pole 9"><span class="property-kind">Działka pod budowę</span><strong>Szombierki</strong><span class="property-price">180 $</span></span>
-<span class="tile property-group-2" style="grid-area:1/10" title="Szombierki · pole 10" aria-label="Szombierki, pole 10"><span class="property-kind">Działka pod budowę</span><strong>Szombierki</strong><span class="property-price">200 $</span></span>
-<span class="tile corner special" style="grid-area:1/11" title="Więzienie" aria-label="Więzienie">{{ game_icons.jail|raw }}<span class="tile-caption">Więzienie</span></span>
-<span class="tile property-group-3" style="grid-area:2/11" title="Rozbark · pole 12" aria-label="Rozbark, pole 12"><span class="property-kind">Działka pod budowę</span><strong>Rozbark</strong><span class="property-price">220 $</span></span>
-<span class="tile utility" style="grid-area:3/11" title="Elektrownia · pole 13" aria-label="Elektrownia, pole 13">{{ game_icons.power_plant|raw }}<span class="tile-caption">Elektrownia</span></span>
-<span class="tile property-group-3" style="grid-area:4/11" title="Rozbark · pole 14" aria-label="Rozbark, pole 14"><span class="property-kind">Działka pod budowę</span><strong>Rozbark</strong><span class="property-price">240 $</span></span>
-<span class="tile property-group-3" style="grid-area:5/11" title="Rozbark · pole 15" aria-label="Rozbark, pole 15"><span class="property-kind">Działka pod budowę</span><strong>Rozbark</strong><span class="property-price">260 $</span></span>
-<span class="tile special" style="grid-area:6/11" title="Kolej" aria-label="Kolej">{{ game_icons.railway|raw }}<span class="tile-caption">Kolej</span></span>
-<span class="tile property-group-4" style="grid-area:7/11" title="Karb · pole 17" aria-label="Karb, pole 17"><span class="property-kind">Działka pod budowę</span><strong>Karb</strong><span class="property-price">280 $</span></span>
-<span class="tile community" style="grid-area:8/11" title="Kasa Społeczna · pole 18" aria-label="Kasa Społeczna, pole 18">{{ game_icons.community_chest|raw }}<span class="tile-caption">Kasa Społeczna</span></span>
-<span class="tile property-group-4" style="grid-area:9/11" title="Karb · pole 19" aria-label="Karb, pole 19"><span class="property-kind">Działka pod budowę</span><strong>Karb</strong><span class="property-price">300 $</span></span>
-<span class="tile property-group-4" style="grid-area:10/11" title="Karb · pole 20" aria-label="Karb, pole 20"><span class="property-kind">Działka pod budowę</span><strong>Karb</strong><span class="property-price">320 $</span></span>
-<span class="tile corner special" style="grid-area:11/11" title="Parking" aria-label="Parking">{{ game_icons.parking|raw }}<span class="tile-caption">Parking</span></span>
-<span class="tile property-group-5" style="grid-area:11/10" title="Bobrek · pole 22" aria-label="Bobrek, pole 22"><span class="property-kind">Działka pod budowę</span><strong>Bobrek</strong><span class="property-price">340 $</span></span>
-<span class="tile chance" style="grid-area:11/9" title="Szansa · pole 23" aria-label="Szansa, pole 23">{{ game_icons.chance|raw }}<span class="tile-caption">Szansa</span></span>
-<span class="tile property-group-5" style="grid-area:11/8" title="Bobrek · pole 24" aria-label="Bobrek, pole 24"><span class="property-kind">Działka pod budowę</span><strong>Bobrek</strong><span class="property-price">360 $</span></span>
-<span class="tile property-group-5" style="grid-area:11/7" title="Bobrek · pole 25" aria-label="Bobrek, pole 25"><span class="property-kind">Działka pod budowę</span><strong>Bobrek</strong><span class="property-price">380 $</span></span>
-<span class="tile special" style="grid-area:11/6" title="Kolej" aria-label="Kolej">{{ game_icons.railway|raw }}<span class="tile-caption">Kolej</span></span>
-<span class="tile property-group-6" style="grid-area:11/5" title="Stroszek · pole 27" aria-label="Stroszek, pole 27"><span class="property-kind">Działka pod budowę</span><strong>Stroszek</strong><span class="property-price">400 $</span></span>
-<span class="tile utility" style="grid-area:11/4" title="Wodociągi · pole 28" aria-label="Wodociągi, pole 28">{{ game_icons.waterworks|raw }}<span class="tile-caption">Wodociągi</span></span>
-<span class="tile property-group-6" style="grid-area:11/3" title="Stroszek · pole 29" aria-label="Stroszek, pole 29"><span class="property-kind">Działka pod budowę</span><strong>Stroszek</strong><span class="property-price">420 $</span></span>
-<span class="tile property-group-6" style="grid-area:11/2" title="Stroszek · pole 30" aria-label="Stroszek, pole 30"><span class="property-kind">Działka pod budowę</span><strong>Stroszek</strong><span class="property-price">440 $</span></span>
-<span class="tile corner special" style="grid-area:11/1" title="Idziesz do więzienia" aria-label="Idziesz do więzienia">{{ game_icons.go_to_jail|raw }}<span class="tile-caption">Idziesz do więzienia</span></span>
-<span class="tile property-group-7" style="grid-area:10/1" title="Łagiewniki · pole 32" aria-label="Łagiewniki, pole 32"><span class="property-kind">Działka pod budowę</span><strong>Łagiewniki</strong><span class="property-price">460 $</span></span>
-<span class="tile community" style="grid-area:9/1" title="Kasa Społeczna · pole 33" aria-label="Kasa Społeczna, pole 33">{{ game_icons.community_chest|raw }}<span class="tile-caption">Kasa Społeczna</span></span>
-<span class="tile property-group-7" style="grid-area:8/1" title="Łagiewniki · pole 34" aria-label="Łagiewniki, pole 34"><span class="property-kind">Działka pod budowę</span><strong>Łagiewniki</strong><span class="property-price">480 $</span></span>
-<span class="tile property-group-7" style="grid-area:7/1" title="Łagiewniki · pole 35" aria-label="Łagiewniki, pole 35"><span class="property-kind">Działka pod budowę</span><strong>Łagiewniki</strong><span class="property-price">500 $</span></span>
-<span class="tile special" style="grid-area:6/1" title="Kolej" aria-label="Kolej">{{ game_icons.railway|raw }}<span class="tile-caption">Kolej</span></span>
-<span class="tile tax" style="grid-area:5/1" title="Podatek od luksusu · pole 37" aria-label="Podatek od luksusu, pole 37">{{ game_icons.tax|raw }}<span class="tile-caption">Podatek od luksusu</span></span>
-<span class="tile property-group-8" style="grid-area:4/1" title="Śródmieście · pole 38" aria-label="Śródmieście, pole 38"><span class="property-kind">Działka pod budowę</span><strong>Śródmieście</strong><span class="property-price">550 $</span></span>
-<span class="tile chance" style="grid-area:3/1" title="Szansa · pole 39" aria-label="Szansa, pole 39">{{ game_icons.chance|raw }}<span class="tile-caption">Szansa</span></span>
-<span class="tile property-group-8" style="grid-area:2/1" title="Śródmieście · pole 40" aria-label="Śródmieście, pole 40"><span class="property-kind">Działka pod budowę</span><strong>Śródmieście</strong><span class="property-price">600 $</span></span>
+<span class="tile corner special" data-nr-pola="1" style="grid-area:1/1" title="Start" aria-label="Start">{{ game_icons.start|raw }}<span class="tile-caption">Start</span></span>
+<span class="tile property-group-1" data-nr-pola="2" style="grid-area:1/2" title="Miechowice · pole 2" aria-label="Miechowice, pole 2"><span class="property-kind">Działka pod budowę</span><strong>Miechowice</strong><span class="property-price">120 $</span></span>
+<span class="tile community" data-nr-pola="3" style="grid-area:1/3" title="Kasa Społeczna · pole 3" aria-label="Kasa Społeczna, pole 3">{{ game_icons.community_chest|raw }}<span class="tile-caption">Kasa Społeczna</span></span>
+<span class="tile property-group-1" data-nr-pola="4" style="grid-area:1/4" title="Miechowice · pole 4" aria-label="Miechowice, pole 4"><span class="property-kind">Działka pod budowę</span><strong>Miechowice</strong><span class="property-price">140 $</span></span>
+<span class="tile tax" data-nr-pola="5" style="grid-area:1/5" title="Podatek dochodowy · pole 5" aria-label="Podatek dochodowy, pole 5">{{ game_icons.tax|raw }}<span class="tile-caption">Podatek dochodowy</span></span>
+<span class="tile special" data-nr-pola="6" style="grid-area:1/6" title="Kolej" aria-label="Kolej">{{ game_icons.railway|raw }}<span class="tile-caption">Kolej</span></span>
+<span class="tile property-group-2" data-nr-pola="7" style="grid-area:1/7" title="Szombierki · pole 7" aria-label="Szombierki, pole 7"><span class="property-kind">Działka pod budowę</span><strong>Szombierki</strong><span class="property-price">160 $</span></span>
+<span class="tile chance" data-nr-pola="8" style="grid-area:1/8" title="Szansa · pole 8" aria-label="Szansa, pole 8">{{ game_icons.chance|raw }}<span class="tile-caption">Szansa</span></span>
+<span class="tile property-group-2" data-nr-pola="9" style="grid-area:1/9" title="Szombierki · pole 9" aria-label="Szombierki, pole 9"><span class="property-kind">Działka pod budowę</span><strong>Szombierki</strong><span class="property-price">180 $</span></span>
+<span class="tile property-group-2" data-nr-pola="10" style="grid-area:1/10" title="Szombierki · pole 10" aria-label="Szombierki, pole 10"><span class="property-kind">Działka pod budowę</span><strong>Szombierki</strong><span class="property-price">200 $</span></span>
+<span class="tile corner special" data-nr-pola="11" style="grid-area:1/11" title="Więzienie" aria-label="Więzienie">{{ game_icons.jail|raw }}<span class="tile-caption">Więzienie</span></span>
+<span class="tile property-group-3" data-nr-pola="12" style="grid-area:2/11" title="Rozbark · pole 12" aria-label="Rozbark, pole 12"><span class="property-kind">Działka pod budowę</span><strong>Rozbark</strong><span class="property-price">220 $</span></span>
+<span class="tile utility" data-nr-pola="13" style="grid-area:3/11" title="Elektrownia · pole 13" aria-label="Elektrownia, pole 13">{{ game_icons.power_plant|raw }}<span class="tile-caption">Elektrownia</span></span>
+<span class="tile property-group-3" data-nr-pola="14" style="grid-area:4/11" title="Rozbark · pole 14" aria-label="Rozbark, pole 14"><span class="property-kind">Działka pod budowę</span><strong>Rozbark</strong><span class="property-price">240 $</span></span>
+<span class="tile property-group-3" data-nr-pola="15" style="grid-area:5/11" title="Rozbark · pole 15" aria-label="Rozbark, pole 15"><span class="property-kind">Działka pod budowę</span><strong>Rozbark</strong><span class="property-price">260 $</span></span>
+<span class="tile special" data-nr-pola="16" style="grid-area:6/11" title="Kolej" aria-label="Kolej">{{ game_icons.railway|raw }}<span class="tile-caption">Kolej</span></span>
+<span class="tile property-group-4" data-nr-pola="17" style="grid-area:7/11" title="Karb · pole 17" aria-label="Karb, pole 17"><span class="property-kind">Działka pod budowę</span><strong>Karb</strong><span class="property-price">280 $</span></span>
+<span class="tile community" data-nr-pola="18" style="grid-area:8/11" title="Kasa Społeczna · pole 18" aria-label="Kasa Społeczna, pole 18">{{ game_icons.community_chest|raw }}<span class="tile-caption">Kasa Społeczna</span></span>
+<span class="tile property-group-4" data-nr-pola="19" style="grid-area:9/11" title="Karb · pole 19" aria-label="Karb, pole 19"><span class="property-kind">Działka pod budowę</span><strong>Karb</strong><span class="property-price">300 $</span></span>
+<span class="tile property-group-4" data-nr-pola="20" style="grid-area:10/11" title="Karb · pole 20" aria-label="Karb, pole 20"><span class="property-kind">Działka pod budowę</span><strong>Karb</strong><span class="property-price">320 $</span></span>
+<span class="tile corner special" data-nr-pola="21" style="grid-area:11/11" title="Parking" aria-label="Parking">{{ game_icons.parking|raw }}<span class="tile-caption">Parking</span></span>
+<span class="tile property-group-5" data-nr-pola="22" style="grid-area:11/10" title="Bobrek · pole 22" aria-label="Bobrek, pole 22"><span class="property-kind">Działka pod budowę</span><strong>Bobrek</strong><span class="property-price">340 $</span></span>
+<span class="tile chance" data-nr-pola="23" style="grid-area:11/9" title="Szansa · pole 23" aria-label="Szansa, pole 23">{{ game_icons.chance|raw }}<span class="tile-caption">Szansa</span></span>
+<span class="tile property-group-5" data-nr-pola="24" style="grid-area:11/8" title="Bobrek · pole 24" aria-label="Bobrek, pole 24"><span class="property-kind">Działka pod budowę</span><strong>Bobrek</strong><span class="property-price">360 $</span></span>
+<span class="tile property-group-5" data-nr-pola="25" style="grid-area:11/7" title="Bobrek · pole 25" aria-label="Bobrek, pole 25"><span class="property-kind">Działka pod budowę</span><strong>Bobrek</strong><span class="property-price">380 $</span></span>
+<span class="tile special" data-nr-pola="26" style="grid-area:11/6" title="Kolej" aria-label="Kolej">{{ game_icons.railway|raw }}<span class="tile-caption">Kolej</span></span>
+<span class="tile property-group-6" data-nr-pola="27" style="grid-area:11/5" title="Stroszek · pole 27" aria-label="Stroszek, pole 27"><span class="property-kind">Działka pod budowę</span><strong>Stroszek</strong><span class="property-price">400 $</span></span>
+<span class="tile utility" data-nr-pola="28" style="grid-area:11/4" title="Wodociągi · pole 28" aria-label="Wodociągi, pole 28">{{ game_icons.waterworks|raw }}<span class="tile-caption">Wodociągi</span></span>
+<span class="tile property-group-6" data-nr-pola="29" style="grid-area:11/3" title="Stroszek · pole 29" aria-label="Stroszek, pole 29"><span class="property-kind">Działka pod budowę</span><strong>Stroszek</strong><span class="property-price">420 $</span></span>
+<span class="tile property-group-6" data-nr-pola="30" style="grid-area:11/2" title="Stroszek · pole 30" aria-label="Stroszek, pole 30"><span class="property-kind">Działka pod budowę</span><strong>Stroszek</strong><span class="property-price">440 $</span></span>
+<span class="tile corner special" data-nr-pola="31" style="grid-area:11/1" title="Idziesz do więzienia" aria-label="Idziesz do więzienia">{{ game_icons.go_to_jail|raw }}<span class="tile-caption">Idziesz do więzienia</span></span>
+<span class="tile property-group-7" data-nr-pola="32" style="grid-area:10/1" title="Łagiewniki · pole 32" aria-label="Łagiewniki, pole 32"><span class="property-kind">Działka pod budowę</span><strong>Łagiewniki</strong><span class="property-price">460 $</span></span>
+<span class="tile community" data-nr-pola="33" style="grid-area:9/1" title="Kasa Społeczna · pole 33" aria-label="Kasa Społeczna, pole 33">{{ game_icons.community_chest|raw }}<span class="tile-caption">Kasa Społeczna</span></span>
+<span class="tile property-group-7" data-nr-pola="34" style="grid-area:8/1" title="Łagiewniki · pole 34" aria-label="Łagiewniki, pole 34"><span class="property-kind">Działka pod budowę</span><strong>Łagiewniki</strong><span class="property-price">480 $</span></span>
+<span class="tile property-group-7" data-nr-pola="35" style="grid-area:7/1" title="Łagiewniki · pole 35" aria-label="Łagiewniki, pole 35"><span class="property-kind">Działka pod budowę</span><strong>Łagiewniki</strong><span class="property-price">500 $</span></span>
+<span class="tile special" data-nr-pola="36" style="grid-area:6/1" title="Kolej" aria-label="Kolej">{{ game_icons.railway|raw }}<span class="tile-caption">Kolej</span></span>
+<span class="tile tax" data-nr-pola="37" style="grid-area:5/1" title="Podatek od luksusu · pole 37" aria-label="Podatek od luksusu, pole 37">{{ game_icons.tax|raw }}<span class="tile-caption">Podatek od luksusu</span></span>
+<span class="tile property-group-8" data-nr-pola="38" style="grid-area:4/1" title="Śródmieście · pole 38" aria-label="Śródmieście, pole 38"><span class="property-kind">Działka pod budowę</span><strong>Śródmieście</strong><span class="property-price">550 $</span></span>
+<span class="tile chance" data-nr-pola="39" style="grid-area:3/1" title="Szansa · pole 39" aria-label="Szansa, pole 39">{{ game_icons.chance|raw }}<span class="tile-caption">Szansa</span></span>
+<span class="tile property-group-8" data-nr-pola="40" style="grid-area:2/1" title="Śródmieście · pole 40" aria-label="Śródmieście, pole 40"><span class="property-kind">Działka pod budowę</span><strong>Śródmieście</strong><span class="property-price">600 $</span></span>
 <div class="board-inner">
-    <section class="dice-wheel" data-dice-wheel aria-label="Losowanie liczby od 0 do 12">
-        <h2>Losowanie</h2>
-        <button class="wheel-button" type="button" data-wheel-button aria-label="Zakręć kołem">
-            <span class="wheel-marker" aria-hidden="true"></span>
-            {{ number_wheel|raw }}
-        </button>
-        <p class="wheel-result" data-wheel-result aria-live="polite">Kliknij koło</p>
-    </section>
-    <div class="board-title"><strong>Monopol</strong><span>40 pól</span><span class="chance-deck" role="img" aria-label="Talia kart Szansa" title="Talia kart Szansa">?</span></div>
+    <div class="board-controls">
+        <section class="dice-wheel" data-dice-wheel aria-label="Losowanie liczby od 0 do 12">
+            <button class="wheel-button" type="button" data-wheel-button aria-label="Zakręć kołem">
+                <span class="wheel-marker" aria-hidden="true"></span>
+                {{ number_wheel|raw }}
+            </button>
+            <p class="wheel-result" data-wheel-result aria-live="polite">Kliknij koło</p>
+        </section>
+        <div class="board-chance"><strong>Szansa</strong><span class="chance-deck" role="img" aria-label="Talia kart Szansa" title="Talia kart Szansa">?</span></div>
+    </div>
 </div>
 </div>
 

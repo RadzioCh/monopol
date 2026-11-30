@@ -2,8 +2,10 @@
 
 namespace App\Controller;
 
-use App\Svg\GameBoard;
+use App\Entity\GamePlayer;
 use App\Entity\User;
+use App\Enum\GameStatus;
+use App\Svg\GameBoard;
 use Doctrine\ORM\EntityManagerInterface;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -59,9 +61,27 @@ final class HomeController extends AbstractController
     }
 
     #[Route('/gra', name: 'app_game', methods: ['GET'])]
-    public function game(GameBoard $gameBoard): Response
+    public function game(Request $request, GameBoard $gameBoard, EntityManagerInterface $entityManager): Response
     {
+        $game = null;
+        if ($request->query->has('id')) {
+            $user = $this->getUser();
+            if (!$user instanceof User) {
+                throw $this->createAccessDeniedException();
+            }
+
+            $player = $entityManager->getRepository(GamePlayer::class)->findOneBy([
+                'game' => $request->query->getInt('id'),
+                'user' => $user,
+            ]);
+            $game = $player?->getGame();
+            if ($game?->getStatus() !== GameStatus::InProgress) {
+                throw $this->createNotFoundException('Nie znaleziono rozgrywki.');
+            }
+        }
+
         return $this->render('game.html.twig', [
+            'game' => $game,
             'game_icons' => $gameBoard->icons(),
             'number_wheel' => $gameBoard->numberWheel(),
         ]);

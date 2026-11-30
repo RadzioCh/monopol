@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
@@ -34,6 +35,9 @@ class GamePlayer
     #[ORM\Column(length: 7, nullable: true)]
     private ?string $color = null;
 
+    #[ORM\Column(type: Types::SMALLINT, nullable: true)]
+    private ?int $position = null;
+
     public function __construct(Game $game, User $user, ?int $turnOrder = null)
     {
         $this->game = $game;
@@ -49,4 +53,6 @@ class GamePlayer
     public function getTurnOrder(): ?int { return $this->turnOrder; }
     public function getColor(): ?string { return $this->color; }
     public function setColor(?string $color): void { $this->color = $color; }
+    public function getPosition(): ?int { return $this->position; }
+    public function initializePosition(): void { $this->position ??= 1; }
 }
