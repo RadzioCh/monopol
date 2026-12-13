@@ -133,9 +133,52 @@ final class GameController extends AbstractController
             foreach ($players as $player) {
                 $player->initializePosition();
             }
+            $orderedPlayers = $entityManager->getRepository(GamePlayer::class)->findBy(['game' => $game], ['turnOrder' => 'ASC']);
+            if ($game->getCurrentPlayer() === null && $orderedPlayers !== []) {
+                $game->setCurrentPlayer($orderedPlayers[0]);
+            }
 
             return $this->redirectToRoute('app_game', ['id' => $game->getId()], Response::HTTP_SEE_OTHER);
         });
+    }
+
+    #[Route('/gry/{id}/rzut', name: 'app_game_roll', requirements: ['id' => '\\d+'], methods: ['POST'])]
+    public function roll(Game $game, Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException();
+        }
+        if (!$this->isCsrfTokenValid('roll_'.$game->getId(), (string) $request->headers->get('X-CSRF-Token'))) {
+            return $this->json(['error' => 'Nieprawidłowy token.'], Response::HTTP_FORBIDDEN);
+        }
+
+        $result = $entityManager->wrapInTransaction(function () use ($game, $user, $entityManager): array {
+            $entityManager->lock($game, LockMode::PESSIMISTIC_WRITE);
+            if ($game->getStatus() !== GameStatus::InProgress) {
+                return ['error' => 'Gra nie jest aktywna.', 'status' => Response::HTTP_CONFLICT];
+            }
+
+            $players = $entityManager->getRepository(GamePlayer::class)->findBy(['game' => $game], ['turnOrder' => 'ASC']);
+            $current = $game->getCurrentPlayer();
+            if (!$current || $current->getUser()->getId() !== $user->getId()) {
+                return ['error' => 'Teraz nie jest Twój ruch.', 'status' => Response::HTTP_CONFLICT];
+            }
+
+            $roll = random_int(0, 12);
+            $current->setPosition(((($current->getPosition() ?? 1) - 1 + $roll) % 40) + 1);
+            $index = array_search($current->getId(), array_map(static fn (GamePlayer $player): ?int => $player->getId(), $players), true);
+            $game->setCurrentPlayer($players[($index + 1) % count($players)]);
+            $entityManager->flush();
+
+            return ['roll' => $roll];
+        });
+
+        if (isset($result['error'])) {
+            return $this->json(['error' => $result['error']], $result['status']);
+        }
+
+        return $this->json($result);
     }
 
     #[Route('/gry/{id}/kolor', name: 'app_game_player_color', requirements: ['id' => '\\d+'], methods: ['POST'])]

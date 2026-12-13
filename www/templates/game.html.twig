@@ -2,12 +2,13 @@
 
 {% block title %}Gra · Monopol{% endblock %}
 {% block stylesheets %}<link rel="stylesheet" href="/gameBoard.css">{% endblock %}
-{% block javascripts %}<script src="/dice-wheel.js" defer></script>{% endblock %}
+{% block javascripts %}<script src="/dice-wheel.js?v=20261213-debug1" defer></script><script src="/game-live.js?v=20261213-debug1" defer></script>{% endblock %}
 
 {% block body %}
-<main id="game-board" aria-label="Plansza gry"{% if game %} data-game-id="{{ game.id }}"{% endif %}>
+<main id="game-board" aria-label="Plansza gry"{% if game %} data-game-id="{{ game.id }}" data-positions-url="{{ positions_url }}" data-roll-url="{{ roll_url }}" data-roll-csrf-token="{{ roll_csrf_token }}"{% endif %}>
 <div class="board-stage"><div class="board-layout classic">
 <div class="board-grid" role="img" aria-label="40 pól, po 11 na każdym boku ze wspólnymi narożnikami i polami Szansa na pozycjach 8, 23 i 39. Elektrownia na polu 13 i Wodociągi na polu 28.">
+
 
 
 <span class="tile corner special" data-nr-pola="1" style="grid-area:1/1" title="Start" aria-label="Start">{{ game_icons.start|raw }}<span class="tile-caption">Start</span></span>
@@ -60,6 +61,10 @@
             <p class="wheel-result" data-wheel-result aria-live="polite">Kliknij koło</p>
         </section>
         <div class="board-chance"><strong>Szansa</strong><span class="chance-deck" role="img" aria-label="Talia kart Szansa" title="Talia kart Szansa">?</span></div>
+        <section class="game-player-list" data-game-player-list aria-label="Gracze">
+            <h2>Gracze</h2>
+            <ol data-game-player-list-items></ol>
+        </section>
     </div>
 </div>
 </div>

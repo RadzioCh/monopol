@@ -34,6 +34,10 @@ class Game
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $finishedAt = null;
 
+    #[ORM\ManyToOne(targetEntity: GamePlayer::class)]
+    #[ORM\JoinColumn(name: 'current_player_id', nullable: true, onDelete: 'SET NULL')]
+    private ?GamePlayer $currentPlayer = null;
+
     /** @var Collection<int, GamePlayer> */
     #[ORM\OneToMany(targetEntity: GamePlayer::class, mappedBy: 'game', cascade: ['persist'], orphanRemoval: true)]
     private Collection $players;
@@ -51,6 +55,8 @@ class Game
     public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
     public function getStartedAt(): ?\DateTimeImmutable { return $this->startedAt; }
     public function getFinishedAt(): ?\DateTimeImmutable { return $this->finishedAt; }
+    public function getCurrentPlayer(): ?GamePlayer { return $this->currentPlayer; }
+    public function setCurrentPlayer(?GamePlayer $player): void { $this->currentPlayer = $player; }
     /** @return Collection<int, GamePlayer> */
     public function getPlayers(): Collection { return $this->players; }
 

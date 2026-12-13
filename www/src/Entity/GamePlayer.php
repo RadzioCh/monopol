@@ -54,5 +54,13 @@ class GamePlayer
     public function getColor(): ?string { return $this->color; }
     public function setColor(?string $color): void { $this->color = $color; }
     public function getPosition(): ?int { return $this->position; }
+    public function setPosition(int $position): void
+    {
+        if ($position < 1 || $position > 40) {
+            throw new \InvalidArgumentException('Pozycja musi mieścić się w zakresie 1–40.');
+        }
+
+        $this->position = $position;
+    }
     public function initializePosition(): void { $this->position ??= 1; }
 }

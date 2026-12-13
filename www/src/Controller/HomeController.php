@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\GamePlayer;
+use App\Entity\Game;
 use App\Entity\User;
 use App\Enum\GameStatus;
 use App\Svg\GameBoard;
@@ -13,6 +14,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
 final class HomeController extends AbstractController
 {
@@ -61,7 +63,7 @@ final class HomeController extends AbstractController
     }
 
     #[Route('/gra', name: 'app_game', methods: ['GET'])]
-    public function game(Request $request, GameBoard $gameBoard, EntityManagerInterface $entityManager): Response
+    public function game(Request $request, GameBoard $gameBoard, EntityManagerInterface $entityManager, CsrfTokenManagerInterface $csrfTokenManager): Response
     {
         $game = null;
         if ($request->query->has('id')) {
@@ -82,8 +84,38 @@ final class HomeController extends AbstractController
 
         return $this->render('game.html.twig', [
             'game' => $game,
+            'positions_url' => $game ? $this->generateUrl('app_game_positions', ['id' => $game->getId()]) : null,
+            'roll_url' => $game ? $this->generateUrl('app_game_roll', ['id' => $game->getId()]) : null,
+            'roll_csrf_token' => $game ? $csrfTokenManager->getToken('roll_'.$game->getId())->getValue() : null,
             'game_icons' => $gameBoard->icons(),
             'number_wheel' => $gameBoard->numberWheel(),
+        ]);
+    }
+
+    #[Route('/gry/{id}/pozycje', name: 'app_game_positions', requirements: ['id' => '\\d+'], methods: ['GET'])]
+    public function positions(Game $game, EntityManagerInterface $entityManager): JsonResponse
+    {
+        $user = $this->getUser();
+        if (!$user instanceof User || $game->getStatus() !== GameStatus::InProgress) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $players = $entityManager->getRepository(GamePlayer::class)->findBy(['game' => $game], ['turnOrder' => 'ASC']);
+        if (!array_filter($players, static fn (GamePlayer $player): bool => $player->getUser()->getId() === $user->getId())) {
+            throw $this->createAccessDeniedException();
+        }
+
+        return $this->json([
+            'currentPlayerId' => $game->getCurrentPlayer()?->getId(),
+            'currentUserId' => $user->getId(),
+            'players' => array_map(static fn (GamePlayer $player): array => [
+            'id' => $player->getId(),
+            'userId' => $player->getUser()->getId(),
+            'name' => $player->getUser()->getDisplayName(),
+            'position' => $player->getPosition(),
+            'color' => $player->getColor(),
+            'turnOrder' => $player->getTurnOrder(),
+        ], $players),
         ]);
     }
 }
